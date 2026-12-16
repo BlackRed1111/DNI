@@ -1,65 +1,75 @@
-# Docs for the Azure Web Apps Deploy action: https://github.com/Azure/webapps-deploy
-# More GitHub Actions for Azure: https://github.com/Azure/actions
 
-name: Build and deploy Node.js app to Azure Web App - dni
+name: Build and deploy Sistema CNA to Azure
 
 on:
   push:
     branches:
-      - 'main'
+      - main
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     permissions:
-      contents: read #This is required for actions/checkout
+      contents: read
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
 
-      - name: Set up Node.js version
-        uses: actions/setup-node@v3
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: '22.x'
+          node-version: "22.x"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
 
-      - name: npm install, build, and test
+      - name: Instalar dependencias
+        working-directory: frontend
+        run: npm ci
+
+      - name: Compilar React
+        working-directory: frontend
+        run: npm run build
+
+      - name: Preparar archivos para Azure
         run: |
-          npm install
-          npm run build --if-present
-          npm run test --if-present
+          mkdir -p deploy/dist
+          cp -r frontend/dist/. deploy/dist/
+          cp frontend/server.js deploy/server.js
+          printf '{"name":"sistema-cna","version":"1.0.0","private":true,"type":"module","scripts":{"start":"node server.js"}}' > deploy/package.json
 
-      - name: Upload artifact for deployment job
+      - name: Guardar compilación
         uses: actions/upload-artifact@v4
         with:
-          name: node-app
-          path: .
+          name: sistema-cna-app
+          path: deploy/
 
   deploy:
     runs-on: ubuntu-latest
     needs: build
+
     permissions:
-      id-token: write #This is required for requesting the JWT
-      contents: read #This is required for actions/checkout
+      id-token: write
+      contents: read
 
     steps:
-      - name: Download artifact from build job
+      - name: Descargar compilación
         uses: actions/download-artifact@v4
         with:
-          name: node-app
-      
-      - name: Login to Azure
+          name: sistema-cna-app
+
+      - name: Iniciar sesión en Azure
         uses: azure/login@v2
         with:
           client-id: "be3a0e4b-4bb8-4120-b44d-2b31aa66a037"
           tenant-id: "8da06ab9-d137-4e4f-9d8e-822ae38e5701"
           subscription-id: "ea2c31aa-cfe9-4c29-9949-1638e6681566"
 
-      - name: 'Deploy to Azure Web App'
-        id: deploy-to-webapp
+      - name: Publicar en Azure App Service
         uses: azure/webapps-deploy@v3
         with:
-          app-name: 'dni'
-          slot-name: 'Production'
+          app-name: "dni"
+          slot-name: "Production"
           package: .
-          
