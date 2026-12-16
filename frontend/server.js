@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const DIST_DIR = path.join(__dirname, "dist");
+const DIST_DIR = path.resolve(__dirname, "dist");
 const PORT = process.env.PORT || 8080;
 
 const MIME_TYPES = {
@@ -26,17 +26,28 @@ const MIME_TYPES = {
 };
 
 const server = http.createServer((req, res) => {
-  const pathname = decodeURIComponent(
-    new URL(req.url, "http://localhost").pathname
-  );
+  let pathname;
 
-  const requestedPath = path.resolve(
+  try {
+    pathname = decodeURIComponent(
+      new URL(req.url, "http://localhost").pathname
+    );
+  } catch {
+    res.writeHead(400);
+    res.end("Solicitud incorrecta");
+    return;
+  }
+
+  let requestedPath = path.resolve(
     DIST_DIR,
     "." + pathname
   );
 
-  if (!requestedPath.startsWith(DIST_DIR + path.sep) &&
-      requestedPath !== path.join(DIST_DIR, "index.html")) {
+  // Permitir archivos dentro de dist, incluida la ruta principal.
+  if (
+    requestedPath !== DIST_DIR &&
+    !requestedPath.startsWith(DIST_DIR + path.sep)
+  ) {
     res.writeHead(403);
     res.end("Forbidden");
     return;
@@ -51,13 +62,14 @@ const server = http.createServer((req, res) => {
     filePath = path.join(filePath, "index.html");
   }
 
+  // React Router: las rutas de la aplicación utilizan index.html.
   if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
     filePath = path.join(DIST_DIR, "index.html");
   }
 
   if (!fs.existsSync(filePath)) {
     res.writeHead(500);
-    res.end("No se encontro la aplicacion compilada.");
+    res.end("No se encontró la aplicación compilada.");
     return;
   }
 
