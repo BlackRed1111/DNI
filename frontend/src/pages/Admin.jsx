@@ -19,6 +19,10 @@ function Admin({ usuario }) {
   const [postulanteSeleccionado, setPostulanteSeleccionado] = useState(null)
   const [postulanteEditando, setPostulanteEditando] = useState(null)
 
+  // ==========================================
+  // CARGAR INSCRIPCIONES
+  // ==========================================
+
   const cargarInscripciones = async () => {
     try {
       setCargando(true)
@@ -36,7 +40,8 @@ function Admin({ usuario }) {
         )
       }
 
-      setInscripciones(await respuesta.json())
+      const datos = await respuesta.json()
+      setInscripciones(Array.isArray(datos) ? datos : [])
     } catch (error) {
       setMensaje(error.message)
     } finally {
@@ -47,6 +52,10 @@ function Admin({ usuario }) {
   useEffect(() => {
     cargarInscripciones()
   }, [])
+
+  // ==========================================
+  // CERRAR SESIÓN
+  // ==========================================
 
   const cerrarSesion = async () => {
     const confirmacion = window.confirm(
@@ -70,6 +79,10 @@ function Admin({ usuario }) {
       setMensaje(error.message)
     }
   }
+
+  // ==========================================
+  // CAMBIAR ESTADO DE INSCRIPCIÓN
+  // ==========================================
 
   const cambiarEstado = async (id, estado) => {
     const confirmacion = window.confirm(
@@ -95,7 +108,8 @@ function Admin({ usuario }) {
 
       if (!respuesta.ok) {
         throw new Error(
-          datos.mensaje || datos.message ||
+          datos.mensaje ||
+          datos.message ||
           'No se pudo actualizar el estado.'
         )
       }
@@ -106,6 +120,10 @@ function Admin({ usuario }) {
       setMensaje(error.message)
     }
   }
+
+  // ==========================================
+  // ELIMINAR INSCRIPCIÓN
+  // ==========================================
 
   const eliminarInscripcion = async (id) => {
     const confirmacion = window.confirm(
@@ -131,6 +149,10 @@ function Admin({ usuario }) {
     }
   }
 
+  // ==========================================
+  // VER DETALLES DEL POSTULANTE
+  // ==========================================
+
   const verDetalles = async (postulanteId) => {
     if (!postulanteId) return
 
@@ -141,7 +163,9 @@ function Admin({ usuario }) {
       )
 
       if (!respuesta.ok) {
-        throw new Error('No se pudieron consultar los datos del postulante.')
+        throw new Error(
+          'No se pudieron consultar los datos del postulante.'
+        )
       }
 
       setPostulanteSeleccionado(await respuesta.json())
@@ -149,6 +173,10 @@ function Admin({ usuario }) {
       setMensaje(error.message)
     }
   }
+
+  // ==========================================
+  // ABRIR EDICIÓN
+  // ==========================================
 
   const abrirEdicion = async (postulanteId) => {
     if (!postulanteId) return
@@ -160,7 +188,9 @@ function Admin({ usuario }) {
       )
 
       if (!respuesta.ok) {
-        throw new Error('No se pudieron cargar los datos del postulante.')
+        throw new Error(
+          'No se pudieron cargar los datos del postulante.'
+        )
       }
 
       setPostulanteEditando(await respuesta.json())
@@ -168,6 +198,10 @@ function Admin({ usuario }) {
       setMensaje(error.message)
     }
   }
+
+  // ==========================================
+  // GUARDAR EDICIÓN
+  // ==========================================
 
   const guardarEdicion = async (e) => {
     e.preventDefault()
@@ -189,7 +223,8 @@ function Admin({ usuario }) {
 
       if (!respuesta.ok) {
         throw new Error(
-          datos.mensaje || datos.message ||
+          datos.mensaje ||
+          datos.message ||
           'No se pudieron actualizar los datos.'
         )
       }
@@ -202,7 +237,10 @@ function Admin({ usuario }) {
     }
   }
 
-  // Obtener programas diferentes a partir de las inscripciones
+  // ==========================================
+  // PROGRAMAS DISPONIBLES
+  // ==========================================
+
   const programasDisponibles = [
     ...new Map(
       inscripciones
@@ -214,7 +252,10 @@ function Admin({ usuario }) {
     ).values()
   ]
 
-  // Aplicar busqueda y filtros
+  // ==========================================
+  // BÚSQUEDA Y FILTROS
+  // ==========================================
+
   const filtradas = inscripciones.filter((inscripcion) => {
     const postulante = inscripcion.postulante || {}
 
@@ -236,8 +277,16 @@ function Admin({ usuario }) {
       filtroPrograma === 'TODOS' ||
       String(inscripcion.programaEstudio?.id) === filtroPrograma
 
-    return coincideBusqueda && coincideEstado && coincidePrograma
+    return (
+      coincideBusqueda &&
+      coincideEstado &&
+      coincidePrograma
+    )
   })
+
+  // ==========================================
+  // ESTADÍSTICAS
+  // ==========================================
 
   const pendientes = inscripciones.filter(
     (i) => i.estado === 'PENDIENTE'
@@ -251,12 +300,19 @@ function Admin({ usuario }) {
     (i) => i.estado === 'RECHAZADA'
   ).length
 
+  // ==========================================
+  // CAMBIAR SECCIÓN
+  // ==========================================
+
   const cambiarSeccion = (nuevaSeccion) => {
     setSeccion(nuevaSeccion)
     setMensaje('')
   }
 
-  // Generar reporte PDF de las inscripciones filtradas
+  // ==========================================
+  // GENERAR REPORTE PDF
+  // ==========================================
+
   const descargarReportePDF = () => {
     if (filtradas.length === 0) {
       setMensaje('No hay inscripciones para exportar.')
@@ -291,7 +347,7 @@ function Admin({ usuario }) {
       const fechaActual = new Date().toLocaleString('es-PE')
 
       const dibujarEncabezado = () => {
-        documento.setFillColor(112, 73, 232)
+        documento.setFillColor(82, 121, 154)
         documento.rect(0, 0, ancho, 28, 'F')
 
         documento.setTextColor(255, 255, 255)
@@ -305,6 +361,7 @@ function Admin({ usuario }) {
         )
 
         documento.setFontSize(11)
+
         documento.text(
           'ANDRES AVELINO CACERES DORREGARAY - CNA',
           margen,
@@ -313,6 +370,7 @@ function Admin({ usuario }) {
 
         documento.setFont('helvetica', 'normal')
         documento.setFontSize(9)
+
         documento.text(
           'REPORTE DE INSCRIPCIONES',
           margen,
@@ -330,6 +388,7 @@ function Admin({ usuario }) {
         )
 
         documento.setFont('helvetica', 'bold')
+
         documento.text(
           `Total de registros: ${filtradas.length}`,
           margen,
@@ -350,6 +409,7 @@ function Admin({ usuario }) {
             : programaSeleccionado?.nombre || 'Seleccionado'
 
         documento.setFont('helvetica', 'normal')
+
         documento.text(
           `Filtro estado: ${estadoTexto} | Programa: ${programaTexto}`,
           margen,
@@ -359,7 +419,8 @@ function Admin({ usuario }) {
         y = 49
         x = margen
 
-        documento.setFillColor(235, 230, 250)
+        documento.setFillColor(235, 242, 248)
+
         documento.rect(
           margen,
           y - 5,
@@ -437,7 +498,6 @@ function Admin({ usuario }) {
           ...textos.map((lineas) => lineas.length * 3.2 + 2)
         )
 
-        // Crear otra pagina cuando no exista espacio suficiente
         if (y + altura > alto - 17) {
           agregarPiePagina(pagina)
 
@@ -451,9 +511,9 @@ function Admin({ usuario }) {
           documento.setTextColor(40, 40, 40)
         }
 
-        // Fondo alternado para facilitar la lectura
         if (indice % 2 === 0) {
-          documento.setFillColor(248, 246, 253)
+          documento.setFillColor(248, 250, 252)
+
           documento.rect(
             margen,
             y - 4,
@@ -471,6 +531,7 @@ function Admin({ usuario }) {
         })
 
         documento.setDrawColor(220, 220, 220)
+
         documento.line(
           margen,
           y + altura - 3,
@@ -481,10 +542,8 @@ function Admin({ usuario }) {
         y += altura
       })
 
-      // Agregar numero de pagina a la ultima pagina
       agregarPiePagina(pagina)
 
-      // Agregar numeracion a todas las paginas
       const totalPaginas = documento.getNumberOfPages()
 
       for (let i = 1; i <= totalPaginas; i++) {
@@ -505,15 +564,22 @@ function Admin({ usuario }) {
       setMensaje('Reporte PDF descargado correctamente.')
     } catch (error) {
       console.error('Error al generar PDF:', error)
-      setMensaje('Ocurrio un error al generar el reporte PDF.')
+      setMensaje('Ocurrió un error al generar el reporte PDF.')
     }
   }
+
+  // ==========================================
+  // INTERFAZ PRINCIPAL
+  // ==========================================
 
   return (
     <div className="admin-container">
 
       <aside className="admin-sidebar">
-        <h2>CNA Admin</h2>
+        <div className="admin-sidebar-brand">
+          <h2>CNA Admin</h2>
+          <span>Panel de administración</span>
+        </div>
 
         <nav>
           <button
@@ -521,6 +587,7 @@ function Admin({ usuario }) {
             className={seccion === 'inscripciones' ? 'menu-activo' : ''}
             onClick={() => cambiarSeccion('inscripciones')}
           >
+            <span>01</span>
             Inscripciones
           </button>
 
@@ -529,6 +596,7 @@ function Admin({ usuario }) {
             className={seccion === 'programas' ? 'menu-activo' : ''}
             onClick={() => cambiarSeccion('programas')}
           >
+            <span>02</span>
             Programas de estudio
           </button>
 
@@ -537,6 +605,7 @@ function Admin({ usuario }) {
             className={seccion === 'convocatorias' ? 'menu-activo' : ''}
             onClick={() => cambiarSeccion('convocatorias')}
           >
+            <span>03</span>
             Convocatorias
           </button>
 
@@ -545,25 +614,43 @@ function Admin({ usuario }) {
             className={seccion === 'usuarios' ? 'menu-activo' : ''}
             onClick={() => cambiarSeccion('usuarios')}
           >
+            <span>04</span>
             Usuarios
           </button>
 
-          <a href="/">Pagina publica</a>
+          <a href="/">
+            <span>↗</span>
+            Página pública
+          </a>
         </nav>
+
+        <div className="admin-sidebar-footer">
+          <span>Centro de Nivelación Académica</span>
+          <small>Instituto Andrés Avelino Cáceres Dorregaray</small>
+        </div>
       </aside>
 
       <main className="admin-main">
 
         <header className="admin-header">
-          <h1>Panel administrativo</h1>
+          <div>
+            <span className="admin-header-subtitle">
+              CENTRO DE NIVELACIÓN ACADÉMICA
+            </span>
+            <h1>Panel administrativo</h1>
+          </div>
 
           <div className="admin-usuario">
+            <div className="admin-avatar">
+              {(usuario?.username || 'A').charAt(0).toUpperCase()}
+            </div>
+
             <span>
               Administrador: {usuario?.username || 'Usuario'}
             </span>
 
             <button type="button" onClick={cerrarSesion}>
-              Cerrar sesion
+              Cerrar sesión
             </button>
           </div>
         </header>
@@ -573,7 +660,12 @@ function Admin({ usuario }) {
 
             <div className="admin-welcome">
               <div>
-                <h2>Gestion de inscripciones</h2>
+                <span className="admin-etiqueta">
+                  GESTIÓN ACADÉMICA
+                </span>
+
+                <h2>Gestión de inscripciones</h2>
+
                 <p>
                   Administra y revisa las solicitudes de los postulantes.
                 </p>
@@ -584,40 +676,53 @@ function Admin({ usuario }) {
                 onClick={cargarInscripciones}
                 disabled={cargando}
               >
-                {cargando ? 'Actualizando...' : 'Actualizar datos'}
+                {cargando ? 'Actualizando...' : '↻ Actualizar datos'}
               </button>
             </div>
 
             {mensaje && (
-              <p role="status" aria-live="polite">
+              <p
+                className="admin-message"
+                role="status"
+                aria-live="polite"
+              >
                 {mensaje}
               </p>
             )}
 
             <div className="admin-stats">
               <div>
-                <h3>Total de inscripciones</h3>
+                <span>Total de inscripciones</span>
                 <strong>{inscripciones.length}</strong>
+                <small>Registros en el sistema</small>
               </div>
 
               <div>
-                <h3>Pendientes</h3>
+                <span>Pendientes</span>
                 <strong>{pendientes}</strong>
+                <small>Solicitudes por revisar</small>
               </div>
 
               <div>
-                <h3>Aprobadas</h3>
+                <span>Aprobadas</span>
                 <strong>{aprobadas}</strong>
+                <small>Solicitudes aprobadas</small>
               </div>
 
               <div>
-                <h3>Rechazadas</h3>
+                <span>Rechazadas</span>
                 <strong>{rechazadas}</strong>
+                <small>Solicitudes rechazadas</small>
               </div>
             </div>
 
             <section className="admin-table-section">
-              <h2>Listado de postulantes</h2>
+              <div className="admin-table-heading">
+                <div>
+                  <h2>Listado de postulantes</h2>
+                  <p>Consulta y administra las inscripciones registradas.</p>
+                </div>
+              </div>
 
               <div className="admin-filtros">
 
@@ -656,45 +761,31 @@ function Admin({ usuario }) {
 
               </div>
 
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '12px',
-                margin: '15px 0'
-              }}>
-                <p style={{ margin: 0 }}>
-                  Mostrando {filtradas.length} de {inscripciones.length} inscripciones.
+              <div className="admin-tabla-acciones">
+                <p>
+                  Mostrando <strong>{filtradas.length}</strong> de{' '}
+                  <strong>{inscripciones.length}</strong> inscripciones.
                 </p>
 
                 <button
                   type="button"
                   onClick={descargarReportePDF}
                   disabled={cargando || filtradas.length === 0}
-                  style={{
-                    backgroundColor: '#7049e8',
-                    color: '#ffffff',
-                    padding: '11px 18px',
-                    border: 'none',
-                    borderRadius: '7px',
-                    cursor: filtradas.length === 0 ? 'not-allowed' : 'pointer',
-                    fontWeight: 'bold',
-                    opacity: filtradas.length === 0 ? 0.6 : 1
-                  }}
                 >
                   Descargar reporte PDF
                 </button>
               </div>
 
               {cargando ? (
-                <p>Cargando inscripciones...</p>
+                <p className="admin-empty">
+                  Cargando inscripciones...
+                </p>
               ) : (
                 <div className="tabla-contenedor">
                   <table className="admin-table">
                     <thead>
                       <tr>
-                        <th>Codigo</th>
+                        <th>Código</th>
                         <th>DNI</th>
                         <th>Postulante</th>
                         <th>Programa</th>
@@ -708,31 +799,49 @@ function Admin({ usuario }) {
                       {filtradas.map((inscripcion) => (
                         <tr key={inscripcion.id}>
                           <td>{inscripcion.id}</td>
-                          <td>{inscripcion.postulante?.dni}</td>
+
+                          <td>
+                            {inscripcion.postulante?.dni || '—'}
+                          </td>
+
                           <td>
                             {inscripcion.postulante?.nombres}{' '}
                             {inscripcion.postulante?.apellidos}
                           </td>
-                          <td>{inscripcion.programaEstudio?.nombre}</td>
-                          <td>{inscripcion.convocatoria?.nombre}</td>
+
                           <td>
-                            <span className={`admin-status ${inscripcion.estado?.toLowerCase()}`}>
+                            {inscripcion.programaEstudio?.nombre || '—'}
+                          </td>
+
+                          <td>
+                            {inscripcion.convocatoria?.nombre || '—'}
+                          </td>
+
+                          <td>
+                            <span
+                              className={`admin-status ${inscripcion.estado?.toLowerCase()}`}
+                            >
                               {inscripcion.estado}
                             </span>
                           </td>
 
                           <td>
                             <div className="acciones-inscripcion">
+
                               <button
                                 type="button"
-                                onClick={() => verDetalles(inscripcion.postulante?.id)}
+                                onClick={() =>
+                                  verDetalles(inscripcion.postulante?.id)
+                                }
                               >
                                 Ver detalles
                               </button>
 
                               <button
                                 type="button"
-                                onClick={() => abrirEdicion(inscripcion.postulante?.id)}
+                                onClick={() =>
+                                  abrirEdicion(inscripcion.postulante?.id)
+                                }
                               >
                                 Editar
                               </button>
@@ -741,14 +850,18 @@ function Admin({ usuario }) {
                                 <>
                                   <button
                                     type="button"
-                                    onClick={() => cambiarEstado(inscripcion.id, 'APROBADA')}
+                                    onClick={() =>
+                                      cambiarEstado(inscripcion.id, 'APROBADA')
+                                    }
                                   >
                                     Aprobar
                                   </button>
 
                                   <button
                                     type="button"
-                                    onClick={() => cambiarEstado(inscripcion.id, 'RECHAZADA')}
+                                    onClick={() =>
+                                      cambiarEstado(inscripcion.id, 'RECHAZADA')
+                                    }
                                   >
                                     Rechazar
                                   </button>
@@ -758,10 +871,13 @@ function Admin({ usuario }) {
                               <button
                                 type="button"
                                 className="boton-eliminar"
-                                onClick={() => eliminarInscripcion(inscripcion.id)}
+                                onClick={() =>
+                                  eliminarInscripcion(inscripcion.id)
+                                }
                               >
                                 Eliminar
                               </button>
+
                             </div>
                           </td>
                         </tr>
@@ -769,7 +885,7 @@ function Admin({ usuario }) {
 
                       {filtradas.length === 0 && (
                         <tr>
-                          <td colSpan="7">
+                          <td colSpan="7" className="admin-empty">
                             No se encontraron inscripciones.
                           </td>
                         </tr>
@@ -789,6 +905,8 @@ function Admin({ usuario }) {
         {seccion === 'usuarios' && <Usuarios />}
 
       </main>
+
+      {/* MODAL DE EDICIÓN */}
 
       {postulanteEditando && (
         <div className="modal-detalles">
@@ -867,7 +985,9 @@ function Admin({ usuario }) {
               />
 
               <div className="acciones-inscripcion">
-                <button type="submit">Guardar cambios</button>
+                <button type="submit">
+                  Guardar cambios
+                </button>
 
                 <button
                   type="button"
@@ -881,24 +1001,55 @@ function Admin({ usuario }) {
         </div>
       )}
 
+      {/* MODAL DE DETALLES */}
+
       {postulanteSeleccionado && (
         <div className="modal-detalles">
           <div className="modal-detalles-contenido">
 
             <h2>Detalles del postulante</h2>
 
-            <p><strong>Codigo:</strong> {postulanteSeleccionado.id}</p>
-            <p><strong>DNI:</strong> {postulanteSeleccionado.dni}</p>
-            <p><strong>Nombres:</strong> {postulanteSeleccionado.nombres}</p>
-            <p><strong>Apellidos:</strong> {postulanteSeleccionado.apellidos}</p>
-            <p><strong>Celular:</strong> {postulanteSeleccionado.celular || 'No registrado'}</p>
-            <p><strong>Correo:</strong> {postulanteSeleccionado.correo || 'No registrado'}</p>
-            <p><strong>Colegio:</strong> {postulanteSeleccionado.colegio || 'No registrado'}</p>
+            <p>
+              <strong>Código:</strong>{' '}
+              {postulanteSeleccionado.id}
+            </p>
+
+            <p>
+              <strong>DNI:</strong>{' '}
+              {postulanteSeleccionado.dni}
+            </p>
+
+            <p>
+              <strong>Nombres:</strong>{' '}
+              {postulanteSeleccionado.nombres}
+            </p>
+
+            <p>
+              <strong>Apellidos:</strong>{' '}
+              {postulanteSeleccionado.apellidos}
+            </p>
+
+            <p>
+              <strong>Celular:</strong>{' '}
+              {postulanteSeleccionado.celular || 'No registrado'}
+            </p>
+
+            <p>
+              <strong>Correo:</strong>{' '}
+              {postulanteSeleccionado.correo || 'No registrado'}
+            </p>
+
+            <p>
+              <strong>Colegio:</strong>{' '}
+              {postulanteSeleccionado.colegio || 'No registrado'}
+            </p>
 
             <p>
               <strong>Fecha de registro:</strong>{' '}
               {postulanteSeleccionado.fechaRegistro
-                ? new Date(postulanteSeleccionado.fechaRegistro).toLocaleString('es-PE')
+                ? new Date(
+                    postulanteSeleccionado.fechaRegistro
+                  ).toLocaleString('es-PE')
                 : 'No disponible'}
             </p>
 

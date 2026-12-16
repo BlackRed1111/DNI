@@ -68,9 +68,7 @@ function Programas() {
       const datos = await respuesta.json()
 
       if (!respuesta.ok) {
-        throw new Error(
-          datos.mensaje || 'No se pudo guardar el programa.'
-        )
+        throw new Error(datos.mensaje || 'No se pudo guardar el programa.')
       }
 
       setMensaje(
@@ -105,21 +103,18 @@ function Programas() {
     const nuevoEstado = !programa.activo
 
     try {
-      const respuesta = await fetch(
-        `${API_URL}/programas/${programa.id}`,
-        {
-          method: 'PUT',
-          credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            nombre: programa.nombre,
-            descripcion: programa.descripcion,
-            activo: nuevoEstado
-          })
-        }
-      )
+      const respuesta = await fetch(`${API_URL}/programas/${programa.id}`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          nombre: programa.nombre,
+          descripcion: programa.descripcion,
+          activo: nuevoEstado
+        })
+      })
 
       const datos = await respuesta.json()
 
@@ -147,13 +142,10 @@ function Programas() {
     if (!confirmar) return
 
     try {
-      const respuesta = await fetch(
-        `${API_URL}/programas/${programa.id}`,
-        {
-          method: 'DELETE',
-          credentials: 'include'
-        }
-      )
+      const respuesta = await fetch(`${API_URL}/programas/${programa.id}`, {
+        method: 'DELETE',
+        credentials: 'include'
+      })
 
       if (!respuesta.ok) {
         throw new Error(
@@ -170,56 +162,109 @@ function Programas() {
     }
   }
 
+  const activos = programas.filter((programa) => programa.activo).length
+  const inactivos = programas.length - activos
+
   return (
-    <div className="admin-content">
+    <div className="admin-content programas-page">
 
       <div className="admin-welcome">
         <div>
+          <span className="admin-etiqueta">GESTIÓN ACADÉMICA</span>
           <h2>Programas de estudio</h2>
           <p>Administra los programas disponibles para las inscripciones.</p>
         </div>
 
-        <button onClick={cargarProgramas}>
-          Actualizar datos
+        <button type="button" onClick={cargarProgramas}>
+          ↻ Actualizar datos
         </button>
       </div>
 
-      {mensaje && <p role="status">{mensaje}</p>}
+      <div className="programas-resumen">
+        <article className="programa-resumen-card">
+          <span>Total de programas</span>
+          <strong>{programas.length}</strong>
+          <small>Programas registrados</small>
+        </article>
 
-      <section className="admin-table-section">
-        <h2>{editando ? 'Editar programa' : 'Registrar programa'}</h2>
+        <article className="programa-resumen-card">
+          <span>Programas activos</span>
+          <strong>{activos}</strong>
+          <small>Disponibles para gestión</small>
+        </article>
 
-        <form onSubmit={guardarPrograma}>
+        <article className="programa-resumen-card">
+          <span>Programas inactivos</span>
+          <strong>{inactivos}</strong>
+          <small>Temporalmente deshabilitados</small>
+        </article>
+      </div>
 
-          <label>Nombre del programa</label>
-          <input
-            type="text"
-            maxLength="150"
-            value={formulario.nombre}
-            onChange={(e) =>
-              setFormulario({
-                ...formulario,
-                nombre: e.target.value
-              })
-            }
-            placeholder="Ejemplo: Computación e Informática"
-            required
-          />
+      {mensaje && (
+        <div className="programas-mensaje" role="status">
+          <span>{mensaje}</span>
+          <button type="button" onClick={() => setMensaje('')} aria-label="Cerrar mensaje">
+            ×
+          </button>
+        </div>
+      )}
 
-          <label>Descripción</label>
-          <textarea
-            maxLength="500"
-            value={formulario.descripcion}
-            onChange={(e) =>
-              setFormulario({
-                ...formulario,
-                descripcion: e.target.value
-              })
-            }
-            placeholder="Descripción del programa"
-          />
+      <section className="admin-table-section programas-formulario-section">
+        <div className="programas-seccion-heading">
+          <div>
+            <span className="admin-etiqueta">
+              {editando ? 'ACTUALIZACIÓN' : 'NUEVO REGISTRO'}
+            </span>
+            <h2>{editando ? 'Editar programa' : 'Registrar programa'}</h2>
+            <p>
+              {editando
+                ? 'Modifica la información del programa seleccionado.'
+                : 'Completa los datos para incorporar un nuevo programa de estudio.'}
+            </p>
+          </div>
+          <div className="programas-icono-heading">▤</div>
+        </div>
 
-          <label>
+        <form onSubmit={guardarPrograma} className="programas-formulario">
+
+          <div className="programas-campo">
+            <label htmlFor="programa-nombre">Nombre del programa</label>
+            <input
+              id="programa-nombre"
+              type="text"
+              maxLength="150"
+              value={formulario.nombre}
+              onChange={(e) =>
+                setFormulario({
+                  ...formulario,
+                  nombre: e.target.value
+                })
+              }
+              placeholder="Ejemplo: Computación e Informática"
+              required
+            />
+            <small>Máximo 150 caracteres.</small>
+          </div>
+
+          <div className="programas-campo">
+            <label htmlFor="programa-descripcion">Descripción</label>
+            <textarea
+              id="programa-descripcion"
+              maxLength="500"
+              value={formulario.descripcion}
+              onChange={(e) =>
+                setFormulario({
+                  ...formulario,
+                  descripcion: e.target.value
+                })
+              }
+              placeholder="Escribe una breve descripción del programa..."
+              rows="4"
+            />
+            <small>Máximo 500 caracteres.</small>
+          </div>
+
+          <label className="programas-checkbox">
             <input
               type="checkbox"
               checked={formulario.activo}
@@ -230,36 +275,60 @@ function Programas() {
                 })
               }
             />
-            Programa activo
+            <span>
+              <strong>Programa activo</strong>
+              <small>El programa se encuentra habilitado.</small>
+            </span>
           </label>
 
-          <div className="acciones-inscripcion">
-            <button type="submit">
-              {editando ? 'Guardar cambios' : 'Registrar programa'}
+          <div className="programas-formulario-acciones">
+            <button type="submit" className="programas-btn-principal">
+              {editando ? '✓ Guardar cambios' : '+ Registrar programa'}
             </button>
 
             {editando && (
-              <button type="button" onClick={limpiarFormulario}>
-                Cancelar
+              <button
+                type="button"
+                className="programas-btn-secundario"
+                onClick={limpiarFormulario}
+              >
+                Cancelar edición
               </button>
             )}
           </div>
-
         </form>
       </section>
 
-      <section className="admin-table-section">
-        <h2>Listado de programas</h2>
+      <section className="admin-table-section programas-listado-section">
+        <div className="programas-seccion-heading">
+          <div>
+            <span className="admin-etiqueta">REGISTROS DEL SISTEMA</span>
+            <h2>Listado de programas</h2>
+            <p>Consulta y administra los programas de estudio registrados.</p>
+          </div>
+          <div className="programas-total-etiqueta">
+            {programas.length} registros
+          </div>
+        </div>
 
         {cargando ? (
-          <p>Cargando programas...</p>
+          <div className="programas-cargando">
+            <span className="programas-spinner"></span>
+            <p>Cargando programas de estudio...</p>
+          </div>
+        ) : programas.length === 0 ? (
+          <div className="programas-vacio">
+            <div>▤</div>
+            <h3>No hay programas registrados</h3>
+            <p>Cuando registres un programa, aparecerá en este listado.</p>
+          </div>
         ) : (
-          <div className="tabla-contenedor">
-            <table className="admin-table">
+          <div className="tabla-contenedor programas-tabla-contenedor">
+            <table className="admin-table programas-tabla">
               <thead>
                 <tr>
                   <th>Código</th>
-                  <th>Nombre</th>
+                  <th>Nombre del programa</th>
                   <th>Descripción</th>
                   <th>Estado</th>
                   <th>Acciones</th>
@@ -269,24 +338,44 @@ function Programas() {
               <tbody>
                 {programas.map((programa) => (
                   <tr key={programa.id}>
-                    <td>{programa.id}</td>
-                    <td>{programa.nombre}</td>
-                    <td>{programa.descripcion || 'Sin descripción'}</td>
                     <td>
-                      {programa.activo ? 'Activo' : 'Inactivo'}
+                      <span className="programas-codigo">#{programa.id}</span>
                     </td>
                     <td>
-                      <div className="acciones-inscripcion">
-                        <button onClick={() => editarPrograma(programa)}>
+                      <strong className="programas-nombre">
+                        {programa.nombre}
+                      </strong>
+                    </td>
+                    <td className="programas-descripcion">
+                      {programa.descripcion || 'Sin descripción'}
+                    </td>
+                    <td>
+                      <span className={`programas-estado ${programa.activo ? 'activo' : 'inactivo'}`}>
+                        <span></span>
+                        {programa.activo ? 'Activo' : 'Inactivo'}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="programas-acciones">
+                        <button
+                          type="button"
+                          className="programas-btn-editar"
+                          onClick={() => editarPrograma(programa)}
+                        >
                           Editar
                         </button>
 
-                        <button onClick={() => cambiarEstado(programa)}>
+                        <button
+                          type="button"
+                          className="programas-btn-estado"
+                          onClick={() => cambiarEstado(programa)}
+                        >
                           {programa.activo ? 'Desactivar' : 'Activar'}
                         </button>
 
                         <button
-                          className="boton-eliminar"
+                          type="button"
+                          className="programas-btn-eliminar"
                           onClick={() => eliminarPrograma(programa)}
                         >
                           Eliminar
@@ -295,20 +384,11 @@ function Programas() {
                     </td>
                   </tr>
                 ))}
-
-                {programas.length === 0 && (
-                  <tr>
-                    <td colSpan="5">
-                      No hay programas registrados.
-                    </td>
-                  </tr>
-                )}
               </tbody>
             </table>
           </div>
         )}
       </section>
-
     </div>
   )
 }

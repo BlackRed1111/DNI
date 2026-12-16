@@ -169,101 +169,211 @@ function Convocatorias() {
     }
   }
 
+  const programadas = convocatorias.filter(c => c.estado === 'PROGRAMADA').length
+  const activas = convocatorias.filter(c => c.estado === 'ACTIVA').length
+  const finalizadas = convocatorias.filter(c => c.estado === 'FINALIZADA').length
+
+  const formatearFecha = (fecha) => {
+    if (!fecha) return '—'
+
+    const partes = fecha.split('-')
+    if (partes.length !== 3) return fecha
+
+    return `${partes[2]}/${partes[1]}/${partes[0]}`
+  }
+
+  const nombreEstado = (estado) => {
+    const nombres = {
+      PROGRAMADA: 'Programada',
+      ACTIVA: 'Activa',
+      FINALIZADA: 'Finalizada'
+    }
+
+    return nombres[estado] || estado
+  }
+
   return (
-    <div className="admin-content">
+    <div className="admin-content convocatorias-page">
 
       <div className="admin-welcome">
         <div>
+          <span className="admin-etiqueta">GESTIÓN DE ADMISIONES</span>
           <h2>Convocatorias</h2>
           <p>Administra los periodos de inscripción del CNA.</p>
         </div>
 
-        <button onClick={cargarConvocatorias}>
-          Actualizar datos
+        <button type="button" onClick={cargarConvocatorias}>
+          ↻ Actualizar datos
         </button>
       </div>
 
-      {mensaje && <p role="status">{mensaje}</p>}
+      <div className="convocatorias-resumen">
+        <article className="convocatoria-resumen-card">
+          <span>Total de convocatorias</span>
+          <strong>{convocatorias.length}</strong>
+          <small>Periodos registrados</small>
+        </article>
 
-      <section className="admin-table-section">
-        <h2>{editando ? 'Editar convocatoria' : 'Registrar convocatoria'}</h2>
+        <article className="convocatoria-resumen-card">
+          <span>Programadas</span>
+          <strong>{programadas}</strong>
+          <small>Pendientes de inicio</small>
+        </article>
 
-        <form onSubmit={guardarConvocatoria}>
+        <article className="convocatoria-resumen-card">
+          <span>Activas</span>
+          <strong>{activas}</strong>
+          <small>Periodos habilitados</small>
+        </article>
 
-          <label>Nombre de la convocatoria</label>
-          <input
-            type="text"
-            maxLength="150"
-            value={formulario.nombre}
-            onChange={(e) => setFormulario({ ...formulario, nombre: e.target.value })}
-            placeholder="Ejemplo: CNA 2027-I"
-            required
-          />
+        <article className="convocatoria-resumen-card">
+          <span>Finalizadas</span>
+          <strong>{finalizadas}</strong>
+          <small>Periodos concluidos</small>
+        </article>
+      </div>
 
-          <label>Descripción</label>
-          <textarea
-            maxLength="500"
-            value={formulario.descripcion}
-            onChange={(e) => setFormulario({ ...formulario, descripcion: e.target.value })}
-            placeholder="Descripción de la convocatoria"
-          />
+      {mensaje && (
+        <div className="convocatorias-mensaje" role="status">
+          <span>{mensaje}</span>
+          <button type="button" onClick={() => setMensaje('')} aria-label="Cerrar mensaje">
+            ×
+          </button>
+        </div>
+      )}
 
-          <label>Fecha de inicio</label>
-          <input
-            type="date"
-            value={formulario.fechaInicio}
-            onChange={(e) => setFormulario({ ...formulario, fechaInicio: e.target.value })}
-            required
-          />
+      <section className="admin-table-section convocatorias-formulario-section">
+        <div className="convocatorias-seccion-heading">
+          <div>
+            <span className="admin-etiqueta">
+              {editando ? 'ACTUALIZACIÓN' : 'NUEVO REGISTRO'}
+            </span>
+            <h2>{editando ? 'Editar convocatoria' : 'Registrar convocatoria'}</h2>
+            <p>
+              {editando
+                ? 'Modifica la información del periodo de inscripción.'
+                : 'Registra un nuevo periodo de inscripción para los postulantes.'}
+            </p>
+          </div>
 
-          <label>Fecha de fin</label>
-          <input
-            type="date"
-            min={formulario.fechaInicio || undefined}
-            value={formulario.fechaFin}
-            onChange={(e) => setFormulario({ ...formulario, fechaFin: e.target.value })}
-            required
-          />
+          <div className="convocatorias-icono-heading">▣</div>
+        </div>
 
-          <label>Estado</label>
-          <select
-            value={formulario.estado}
-            onChange={(e) => setFormulario({ ...formulario, estado: e.target.value })}
-          >
-            <option value="PROGRAMADA">Programada</option>
-            <option value="ACTIVA">Activa</option>
-            <option value="FINALIZADA">Finalizada</option>
-          </select>
+        <form onSubmit={guardarConvocatoria} className="convocatorias-formulario">
 
-          <div className="acciones-inscripcion">
-            <button type="submit">
-              {editando ? 'Guardar cambios' : 'Registrar convocatoria'}
+          <div className="convocatorias-campo">
+            <label htmlFor="convocatoria-nombre">Nombre de la convocatoria</label>
+            <input
+              id="convocatoria-nombre"
+              type="text"
+              maxLength="150"
+              value={formulario.nombre}
+              onChange={(e) => setFormulario({ ...formulario, nombre: e.target.value })}
+              placeholder="Ejemplo: CNA 2027-I"
+              required
+            />
+          </div>
+
+          <div className="convocatorias-campo">
+            <label htmlFor="convocatoria-descripcion">Descripción</label>
+            <textarea
+              id="convocatoria-descripcion"
+              maxLength="500"
+              value={formulario.descripcion}
+              onChange={(e) => setFormulario({ ...formulario, descripcion: e.target.value })}
+              placeholder="Descripción de la convocatoria..."
+              rows="4"
+            />
+            <small>Máximo 500 caracteres.</small>
+          </div>
+
+          <div className="convocatorias-campo">
+            <label htmlFor="convocatoria-inicio">Fecha de inicio</label>
+            <input
+              id="convocatoria-inicio"
+              type="date"
+              value={formulario.fechaInicio}
+              onChange={(e) => setFormulario({ ...formulario, fechaInicio: e.target.value })}
+              required
+            />
+          </div>
+
+          <div className="convocatorias-campo">
+            <label htmlFor="convocatoria-fin">Fecha de fin</label>
+            <input
+              id="convocatoria-fin"
+              type="date"
+              min={formulario.fechaInicio || undefined}
+              value={formulario.fechaFin}
+              onChange={(e) => setFormulario({ ...formulario, fechaFin: e.target.value })}
+              required
+            />
+          </div>
+
+          <div className="convocatorias-campo">
+            <label htmlFor="convocatoria-estado">Estado de la convocatoria</label>
+            <select
+              id="convocatoria-estado"
+              value={formulario.estado}
+              onChange={(e) => setFormulario({ ...formulario, estado: e.target.value })}
+            >
+              <option value="PROGRAMADA">Programada</option>
+              <option value="ACTIVA">Activa</option>
+              <option value="FINALIZADA">Finalizada</option>
+            </select>
+          </div>
+
+          <div className="convocatorias-formulario-acciones">
+            <button type="submit" className="convocatorias-btn-principal">
+              {editando ? '✓ Guardar cambios' : '+ Registrar convocatoria'}
             </button>
 
             {editando && (
-              <button type="button" onClick={limpiarFormulario}>
-                Cancelar
+              <button
+                type="button"
+                className="convocatorias-btn-secundario"
+                onClick={limpiarFormulario}
+              >
+                Cancelar edición
               </button>
             )}
           </div>
-
         </form>
       </section>
 
-      <section className="admin-table-section">
-        <h2>Listado de convocatorias</h2>
+      <section className="admin-table-section convocatorias-listado-section">
+        <div className="convocatorias-seccion-heading">
+          <div>
+            <span className="admin-etiqueta">REGISTROS DEL SISTEMA</span>
+            <h2>Listado de convocatorias</h2>
+            <p>Consulta y administra los periodos de inscripción registrados.</p>
+          </div>
+
+          <div className="convocatorias-total-etiqueta">
+            {convocatorias.length} registros
+          </div>
+        </div>
 
         {cargando ? (
-          <p>Cargando convocatorias...</p>
+          <div className="convocatorias-cargando">
+            <span className="convocatorias-spinner"></span>
+            <p>Cargando convocatorias...</p>
+          </div>
+        ) : convocatorias.length === 0 ? (
+          <div className="convocatorias-vacio">
+            <div>▣</div>
+            <h3>No hay convocatorias registradas</h3>
+            <p>Las convocatorias que registres aparecerán aquí.</p>
+          </div>
         ) : (
-          <div className="tabla-contenedor">
-            <table className="admin-table">
+          <div className="tabla-contenedor convocatorias-tabla-contenedor">
+            <table className="admin-table convocatorias-tabla">
               <thead>
                 <tr>
                   <th>Código</th>
                   <th>Nombre</th>
-                  <th>Inicio</th>
-                  <th>Fin</th>
+                  <th>Fecha de inicio</th>
+                  <th>Fecha de fin</th>
                   <th>Estado</th>
                   <th>Acciones</th>
                 </tr>
@@ -272,23 +382,47 @@ function Convocatorias() {
               <tbody>
                 {convocatorias.map((convocatoria) => (
                   <tr key={convocatoria.id}>
-                    <td>{convocatoria.id}</td>
-                    <td>{convocatoria.nombre}</td>
-                    <td>{convocatoria.fechaInicio}</td>
-                    <td>{convocatoria.fechaFin}</td>
-                    <td>{convocatoria.estado}</td>
                     <td>
-                      <div className="acciones-inscripcion">
-                        <button onClick={() => editarConvocatoria(convocatoria)}>
+                      <span className="convocatorias-codigo">#{convocatoria.id}</span>
+                    </td>
+
+                    <td>
+                      <strong className="convocatorias-nombre">
+                        {convocatoria.nombre}
+                      </strong>
+                    </td>
+
+                    <td>{formatearFecha(convocatoria.fechaInicio)}</td>
+                    <td>{formatearFecha(convocatoria.fechaFin)}</td>
+
+                    <td>
+                      <span className={`convocatorias-estado ${String(convocatoria.estado).toLowerCase()}`}>
+                        <span></span>
+                        {nombreEstado(convocatoria.estado)}
+                      </span>
+                    </td>
+
+                    <td>
+                      <div className="convocatorias-acciones">
+                        <button
+                          type="button"
+                          className="convocatorias-btn-editar"
+                          onClick={() => editarConvocatoria(convocatoria)}
+                        >
                           Editar
                         </button>
 
-                        <button onClick={() => cambiarEstado(convocatoria)}>
+                        <button
+                          type="button"
+                          className="convocatorias-btn-estado"
+                          onClick={() => cambiarEstado(convocatoria)}
+                        >
                           Cambiar estado
                         </button>
 
                         <button
-                          className="boton-eliminar"
+                          type="button"
+                          className="convocatorias-btn-eliminar"
                           onClick={() => eliminarConvocatoria(convocatoria)}
                         >
                           Eliminar
@@ -297,12 +431,6 @@ function Convocatorias() {
                     </td>
                   </tr>
                 ))}
-
-                {convocatorias.length === 0 && (
-                  <tr>
-                    <td colSpan="6">No hay convocatorias registradas.</td>
-                  </tr>
-                )}
               </tbody>
             </table>
           </div>

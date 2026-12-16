@@ -112,28 +112,31 @@ function Usuarios() {
   }
 
   const cambiarEstado = async (usuario) => {
-    const respuesta = await fetch(`${API_URL}/usuarios/${usuario.id}`, {
-      method: 'PUT',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        username: usuario.username,
-        rol: usuario.rol,
-        activo: !usuario.activo
+    try {
+      const respuesta = await fetch(`${API_URL}/usuarios/${usuario.id}`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          username: usuario.username,
+          rol: usuario.rol,
+          activo: !usuario.activo
+        })
       })
-    })
 
-    const datos = await respuesta.json().catch(() => ({}))
+      const datos = await respuesta.json().catch(() => ({}))
 
-    if (!respuesta.ok) {
-      setMensaje(datos.mensaje || 'No se pudo cambiar el estado.')
-      return
+      if (!respuesta.ok) {
+        throw new Error(datos.mensaje || 'No se pudo cambiar el estado.')
+      }
+
+      setMensaje('Estado del usuario actualizado.')
+      await cargarUsuarios()
+    } catch (error) {
+      setMensaje(error.message)
     }
-
-    setMensaje('Estado del usuario actualizado.')
-    await cargarUsuarios()
   }
 
   const eliminarUsuario = async (usuario) => {
@@ -162,102 +165,258 @@ function Usuarios() {
     }
   }
 
+  const administradores = usuarios.filter(
+    usuario => usuario.rol === 'ADMIN'
+  ).length
+
+  const operadores = usuarios.filter(
+    usuario => usuario.rol === 'OPERADOR'
+  ).length
+
+  const activos = usuarios.filter(
+    usuario => usuario.activo
+  ).length
+
+  const inactivos = usuarios.length - activos
+
+  const formatearFecha = (fecha) => {
+    if (!fecha) return '—'
+
+    const fechaConvertida = new Date(fecha)
+
+    if (Number.isNaN(fechaConvertida.getTime())) return '—'
+
+    return fechaConvertida.toLocaleString('es-PE', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    })
+  }
+
   return (
-    <div className="admin-content">
+    <div className="admin-content usuarios-page">
 
       <div className="admin-welcome">
         <div>
+          <span className="admin-etiqueta">SEGURIDAD Y ACCESOS</span>
           <h2>Gestión de usuarios</h2>
-          <p>Administra las cuentas de acceso al sistema CNA.</p>
+          <p>Administra las cuentas y permisos de acceso al sistema CNA.</p>
         </div>
 
-        <button onClick={cargarUsuarios}>
-          Actualizar datos
+        <button type="button" onClick={cargarUsuarios}>
+          ↻ Actualizar datos
         </button>
       </div>
 
-      {mensaje && <p role="status">{mensaje}</p>}
+      <div className="usuarios-resumen">
 
-      <section className="admin-table-section">
-        <h2>{editando ? 'Editar usuario' : 'Registrar usuario'}</h2>
+        <article className="usuario-resumen-card">
+          <span>Total de usuarios</span>
+          <strong>{usuarios.length}</strong>
+          <small>Cuentas registradas</small>
+        </article>
 
-        <form onSubmit={guardarUsuario}>
+        <article className="usuario-resumen-card">
+          <span>Administradores</span>
+          <strong>{administradores}</strong>
+          <small>Acceso administrativo</small>
+        </article>
 
-          <label>Nombre de usuario</label>
-          <input
-            type="text"
-            minLength="3"
-            maxLength="100"
-            value={formulario.username}
-            onChange={(e) =>
-              setFormulario({ ...formulario, username: e.target.value })
-            }
-            placeholder="Ejemplo: operador01"
-            required
-          />
+        <article className="usuario-resumen-card">
+          <span>Operadores</span>
+          <strong>{operadores}</strong>
+          <small>Usuarios operativos</small>
+        </article>
 
-          <label>
-            {editando ? 'Nueva contraseña (opcional)' : 'Contraseña'}
-          </label>
-          <input
-            type="password"
-            minLength="12"
-            value={formulario.password}
-            onChange={(e) =>
-              setFormulario({ ...formulario, password: e.target.value })
-            }
-            placeholder={editando ? 'Dejar vacío para conservarla' : 'Mínimo 12 caracteres'}
-            required={!editando}
-          />
+        <article className="usuario-resumen-card">
+          <span>Cuentas activas</span>
+          <strong>{activos}</strong>
+          <small>{inactivos} cuentas inactivas</small>
+        </article>
 
-          <label>Rol</label>
-          <select
-            value={formulario.rol}
-            onChange={(e) =>
-              setFormulario({ ...formulario, rol: e.target.value })
-            }
+      </div>
+
+      {mensaje && (
+        <div className="usuarios-mensaje" role="status">
+          <span>{mensaje}</span>
+          <button
+            type="button"
+            onClick={() => setMensaje('')}
+            aria-label="Cerrar mensaje"
           >
-            <option value="OPERADOR">Operador</option>
-            <option value="ADMIN">Administrador</option>
-          </select>
+            ×
+          </button>
+        </div>
+      )}
 
-          <label>Estado de la cuenta</label>
-          <select
-            value={String(formulario.activo)}
-            onChange={(e) =>
-              setFormulario({
-                ...formulario,
-                activo: e.target.value === 'true'
-              })
-            }
-          >
-            <option value="true">Activo</option>
-            <option value="false">Inactivo</option>
-          </select>
+      <section className="admin-table-section usuarios-formulario-section">
 
-          <div className="acciones-inscripcion">
-            <button type="submit">
-              {editando ? 'Guardar cambios' : 'Registrar usuario'}
+        <div className="usuarios-seccion-heading">
+          <div>
+            <span className="admin-etiqueta">
+              {editando ? 'ACTUALIZACIÓN DE CUENTA' : 'NUEVA CUENTA'}
+            </span>
+
+            <h2>{editando ? 'Editar usuario' : 'Registrar usuario'}</h2>
+
+            <p>
+              {editando
+                ? 'Actualiza los datos y permisos de la cuenta seleccionada.'
+                : 'Completa los datos para crear una nueva cuenta de acceso.'}
+            </p>
+          </div>
+
+          <div className="usuarios-icono-heading">♙</div>
+        </div>
+
+        <form onSubmit={guardarUsuario} className="usuarios-formulario">
+
+          <div className="usuarios-campo">
+            <label htmlFor="usuario-username">Nombre de usuario</label>
+
+            <input
+              id="usuario-username"
+              type="text"
+              minLength="3"
+              maxLength="100"
+              value={formulario.username}
+              onChange={(e) =>
+                setFormulario({
+                  ...formulario,
+                  username: e.target.value
+                })
+              }
+              placeholder="Ejemplo: operador01"
+              required
+            />
+
+            <small>Entre 3 y 100 caracteres.</small>
+          </div>
+
+          <div className="usuarios-campo">
+            <label htmlFor="usuario-password">
+              {editando ? 'Nueva contraseña (opcional)' : 'Contraseña'}
+            </label>
+
+            <input
+              id="usuario-password"
+              type="password"
+              minLength="12"
+              value={formulario.password}
+              onChange={(e) =>
+                setFormulario({
+                  ...formulario,
+                  password: e.target.value
+                })
+              }
+              placeholder={
+                editando
+                  ? 'Dejar vacío para conservarla'
+                  : 'Mínimo 12 caracteres'
+              }
+              required={!editando}
+            />
+
+            <small>
+              {editando
+                ? 'Solo completa este campo si deseas cambiar la contraseña.'
+                : 'La contraseña debe tener al menos 12 caracteres.'}
+            </small>
+          </div>
+
+          <div className="usuarios-campo">
+            <label htmlFor="usuario-rol">Rol del usuario</label>
+
+            <select
+              id="usuario-rol"
+              value={formulario.rol}
+              onChange={(e) =>
+                setFormulario({
+                  ...formulario,
+                  rol: e.target.value
+                })
+              }
+            >
+              <option value="OPERADOR">Operador</option>
+              <option value="ADMIN">Administrador</option>
+            </select>
+
+            <small>Define los permisos de acceso de la cuenta.</small>
+          </div>
+
+          <div className="usuarios-campo">
+            <label htmlFor="usuario-estado">Estado de la cuenta</label>
+
+            <select
+              id="usuario-estado"
+              value={String(formulario.activo)}
+              onChange={(e) =>
+                setFormulario({
+                  ...formulario,
+                  activo: e.target.value === 'true'
+                })
+              }
+            >
+              <option value="true">Activo</option>
+              <option value="false">Inactivo</option>
+            </select>
+
+            <small>Las cuentas inactivas quedan deshabilitadas.</small>
+          </div>
+
+          <div className="usuarios-formulario-acciones">
+
+            <button type="submit" className="usuarios-btn-principal">
+              {editando ? '✓ Guardar cambios' : '+ Registrar usuario'}
             </button>
 
             {editando && (
-              <button type="button" onClick={limpiarFormulario}>
-                Cancelar
+              <button
+                type="button"
+                className="usuarios-btn-secundario"
+                onClick={limpiarFormulario}
+              >
+                Cancelar edición
               </button>
             )}
+
           </div>
 
         </form>
       </section>
 
-      <section className="admin-table-section">
-        <h2>Usuarios registrados</h2>
+      <section className="admin-table-section usuarios-listado-section">
+
+        <div className="usuarios-seccion-heading">
+          <div>
+            <span className="admin-etiqueta">CUENTAS DEL SISTEMA</span>
+            <h2>Usuarios registrados</h2>
+            <p>Consulta y administra las cuentas de acceso al sistema.</p>
+          </div>
+
+          <div className="usuarios-total-etiqueta">
+            {usuarios.length} registros
+          </div>
+        </div>
 
         {cargando ? (
-          <p>Cargando usuarios...</p>
+          <div className="usuarios-cargando">
+            <span className="usuarios-spinner"></span>
+            <p>Cargando usuarios...</p>
+          </div>
+        ) : usuarios.length === 0 ? (
+          <div className="usuarios-vacio">
+            <div>♙</div>
+            <h3>No hay usuarios registrados</h3>
+            <p>Las cuentas que registres aparecerán en este listado.</p>
+          </div>
         ) : (
-          <div className="tabla-contenedor">
-            <table className="admin-table">
+          <div className="tabla-contenedor usuarios-tabla-contenedor">
+
+            <table className="admin-table usuarios-tabla">
+
               <thead>
                 <tr>
                   <th>ID</th>
@@ -272,45 +431,76 @@ function Usuarios() {
               <tbody>
                 {usuarios.map((usuario) => (
                   <tr key={usuario.id}>
-                    <td>{usuario.id}</td>
-                    <td>{usuario.username}</td>
-                    <td>{usuario.rol}</td>
+
                     <td>
-                      {usuario.activo ? 'Activo' : 'Inactivo'}
+                      <span className="usuarios-codigo">
+                        #{usuario.id}
+                      </span>
                     </td>
+
                     <td>
-                      {usuario.fechaCreacion
-                        ? new Date(usuario.fechaCreacion).toLocaleString('es-PE')
-                        : '-'}
+                      <div className="usuarios-identidad">
+                        <div className="usuarios-avatar">
+                          {usuario.username?.charAt(0).toUpperCase() || 'U'}
+                        </div>
+
+                        <strong>{usuario.username}</strong>
+                      </div>
                     </td>
+
                     <td>
-                      <div className="acciones-inscripcion">
-                        <button onClick={() => editarUsuario(usuario)}>
+                      <span className={`usuarios-rol ${String(usuario.rol).toLowerCase()}`}>
+                        {usuario.rol === 'ADMIN' ? 'Administrador' : 'Operador'}
+                      </span>
+                    </td>
+
+                    <td>
+                      <span className={`usuarios-estado ${usuario.activo ? 'activo' : 'inactivo'}`}>
+                        <span></span>
+                        {usuario.activo ? 'Activo' : 'Inactivo'}
+                      </span>
+                    </td>
+
+                    <td className="usuarios-fecha">
+                      {formatearFecha(usuario.fechaCreacion)}
+                    </td>
+
+                    <td>
+                      <div className="usuarios-acciones">
+
+                        <button
+                          type="button"
+                          className="usuarios-btn-editar"
+                          onClick={() => editarUsuario(usuario)}
+                        >
                           Editar
                         </button>
 
-                        <button onClick={() => cambiarEstado(usuario)}>
+                        <button
+                          type="button"
+                          className="usuarios-btn-estado"
+                          onClick={() => cambiarEstado(usuario)}
+                        >
                           {usuario.activo ? 'Desactivar' : 'Activar'}
                         </button>
 
                         <button
-                          className="boton-eliminar"
+                          type="button"
+                          className="usuarios-btn-eliminar"
                           onClick={() => eliminarUsuario(usuario)}
                         >
                           Eliminar
                         </button>
+
                       </div>
                     </td>
+
                   </tr>
                 ))}
-
-                {usuarios.length === 0 && (
-                  <tr>
-                    <td colSpan="6">No hay usuarios registrados.</td>
-                  </tr>
-                )}
               </tbody>
+
             </table>
+
           </div>
         )}
       </section>

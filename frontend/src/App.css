@@ -19,6 +19,12 @@
   --cna-shadow: 0 12px 32px rgba(41, 73, 103, 0.08);
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body,
 button,
 input,
@@ -37,6 +43,11 @@ a {
 
 section[id] {
   scroll-margin-top: 20px;
+}
+
+body {
+  margin: 0;
+  color: var(--cna-text);
 }
 
 /* =====================================================
@@ -994,7 +1005,6 @@ section[id] {
 
 /* =====================================================
    PANEL ADMINISTRATIVO
-   Se conservan los estilos del panel existente.
 ===================================================== */
 
 .admin-container {
@@ -1250,8 +1260,7 @@ section[id] {
 
 .admin-table-section form input:not([type="checkbox"]),
 .admin-table-section form select,
-.admin-table-section form textarea,
-.login-formulario input {
+.admin-table-section form textarea {
   min-height: 45px;
   padding: 11px 13px;
   border: 1px solid #cbd5e1;
@@ -1270,8 +1279,7 @@ section[id] {
 
 .admin-table-section form input:focus,
 .admin-table-section form select:focus,
-.admin-table-section form textarea:focus,
-.login-formulario input:focus {
+.admin-table-section form textarea:focus {
   border-color: var(--cna-primary);
   box-shadow: 0 0 0 3px rgba(23,105,170,.12);
 }
@@ -1530,101 +1538,6 @@ section[id] {
 }
 
 /* =====================================================
-   INICIO DE SESIÓN
-===================================================== */
-
-.login-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  padding: 25px;
-  background:
-    radial-gradient(circle at top left, #dbeafe 0, transparent 35%),
-    linear-gradient(135deg, #12345a, #1769aa);
-}
-
-.login-formulario {
-  width: min(440px, 100%);
-  padding: 42px;
-  border: 1px solid rgba(255,255,255,.5);
-  border-radius: 16px;
-  background: white;
-  box-shadow: 0 20px 60px rgba(0,0,0,.2);
-}
-
-.login-formulario h1 {
-  margin: 0 0 5px;
-  color: var(--cna-dark);
-  font-size: 29px;
-  font-weight: 850;
-  text-align: center;
-}
-
-.login-formulario h2 {
-  margin: 10px 0;
-  color: var(--cna-blue);
-  font-size: 20px;
-  text-align: center;
-}
-
-.login-formulario p {
-  margin-bottom: 25px;
-  color: var(--cna-muted);
-  font-size: 13px;
-  text-align: center;
-}
-
-.login-formulario input {
-  width: 100%;
-  min-height: 47px;
-}
-
-.login-formulario button[type="submit"] {
-  width: 100%;
-  min-height: 47px;
-  margin-top: 25px;
-  border: none;
-  border-radius: 8px;
-  background: var(--cna-primary);
-  color: white;
-  font-weight: 750;
-}
-
-.login-formulario button[type="submit"]:hover {
-  background: var(--cna-dark);
-}
-
-.login-formulario button:disabled {
-  cursor: not-allowed;
-  opacity: .65;
-}
-
-.login-mensaje {
-  margin-top: 15px;
-  padding: 11px;
-  border-radius: 7px;
-  background: #fee2e2;
-  color: #991b1b;
-  font-size: 13px;
-  text-align: center;
-}
-
-.login-volver {
-  display: block;
-  margin-top: 22px;
-  color: var(--cna-primary);
-  font-size: 13px;
-  font-weight: 650;
-  text-align: center;
-}
-
-.login-volver:hover {
-  color: var(--cna-dark);
-  text-decoration: underline;
-}
-
-/* =====================================================
    RESPONSIVE: TABLET
 ===================================================== */
 
@@ -1754,6 +1667,7 @@ section[id] {
   }
 
   /* Panel administrativo */
+
   .admin-container {
     display: block;
   }
@@ -1837,10 +1751,6 @@ section[id] {
   .admin-filters input,
   .admin-filters select {
     width: 100%;
-  }
-
-  .login-formulario {
-    padding: 30px 23px;
   }
 }
 
@@ -1956,6 +1866,7 @@ section[id] {
   }
 
   /* Panel administrativo */
+
   .admin-stats {
     grid-template-columns: 1fr;
   }
@@ -1972,9 +1883,5 @@ section[id] {
 
   .modal-detalles-contenido {
     padding: 20px;
-  }
-
-  .login-formulario {
-    padding: 27px 20px;
   }
 }
