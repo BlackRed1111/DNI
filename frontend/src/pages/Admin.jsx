@@ -5,7 +5,7 @@ import Programas from './Programas'
 import Convocatorias from './Convocatorias'
 import Usuarios from './Usuarios'
 
-const API_URL = 'http://localhost:8080/api'
+const API_URL = 'https://sistema-cna-backend.onrender.com/api'
 
 function Admin({ usuario }) {
   const [inscripciones, setInscripciones] = useState([])

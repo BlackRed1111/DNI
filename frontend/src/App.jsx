@@ -13,7 +13,7 @@ import Admin from './pages/Admin'
 import Login from './pages/Login'
 import './App.css'
 
-const API_URL = 'http://localhost:8080/api'
+const API_URL = 'https://sistema-cna-backend.onrender.com/api'
 
 // Validar número de celular peruano
 const celularValido = (numero) => {
