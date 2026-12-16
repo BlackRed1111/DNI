@@ -12,7 +12,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/usuarios")
 @CrossOrigin(
-    origins = "http://localhost:5173",
+    origins = {"http://localhost:5173", "https://dni-avdwbac7aveuddam.brazilsouth-01.azurewebsites.net"},
     allowCredentials = "true"
 )
 public class UsuarioController {
