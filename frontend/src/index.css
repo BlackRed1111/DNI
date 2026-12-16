@@ -1,28 +1,26 @@
 
 :root {
   font-family: "Segoe UI", Arial, sans-serif;
-  color: #1e293b;
-  background: #f3f6fb;
+  color: #26384a;
+  background: #f6f8fc;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 
-  font-optical-sizing: auto;
-  font-weight: 400;
-
-  --azul-oscuro: #12345a;
-  --azul-institucional: #174b7a;
-  --azul-principal: #1769aa;
-  --azul-claro: #eaf3fb;
+  --azul-oscuro: #294967;
+  --azul-institucional: #52799a;
+  --azul-principal: #6d9cbd;
+  --azul-claro: #eaf2f8;
+  --celeste: #dcebf5;
+  --dorado: #d9b875;
   --blanco: #ffffff;
-  --fondo: #f3f6fb;
-  --texto: #1e293b;
-  --texto-secundario: #64748b;
-  --borde: #dce5ef;
-  --verde: #16845b;
-  --rojo: #c03945;
-  --sombra: 0 8px 24px rgba(25, 55, 90, 0.08);
+  --fondo: #f6f8fc;
+  --texto: #26384a;
+  --texto-secundario: #708092;
+  --borde: #e2e9f0;
+  --verde: #478b70;
+  --rojo: #bd626b;
+  --sombra: 0 10px 30px rgba(41, 73, 103, 0.08);
 }
 
 * {
@@ -88,6 +86,6 @@ img {
 }
 
 ::selection {
-  color: #ffffff;
-  background: #1769aa;
+  color: white;
+  background: #6d9cbd;
 }

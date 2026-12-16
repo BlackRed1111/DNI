@@ -46,22 +46,16 @@ const VACIO = {
   colegio: ''
 }
 
-// --------------------------------------------------
-// ENCABEZADO
-// --------------------------------------------------
-
 function Encabezado() {
   return (
     <header className="ins-cabecera">
       <div className="ins-ancho ins-barra">
-
         <a href="#inicio" className="ins-marca">
           <img
             src={img6}
             alt="Logo del instituto"
             className="ins-logo-imagen"
           />
-
           <span className="ins-marca-texto">
             <strong>
               Instituto de Educación Superior Tecnológico Público
@@ -79,33 +73,24 @@ function Encabezado() {
           <a href="#inscripcion">Inscripción</a>
           <Link to="/admin">Administración</Link>
         </nav>
-
       </div>
     </header>
   )
 }
 
-// --------------------------------------------------
-// PORTADA PRINCIPAL
-// --------------------------------------------------
-
 function Portada() {
   return (
     <section id="inicio" className="ins-portada">
-
       <img
         src={img5}
         alt=""
         className="ins-portada-fondo"
         aria-hidden="true"
       />
-
       <div className="ins-portada-capa" />
 
       <div className="ins-ancho ins-portada-contenido">
-
         <div className="ins-portada-texto">
-
           <span className="ins-etiqueta">
             CENTRO DE NIVELACIÓN ACADÉMICA
           </span>
@@ -124,10 +109,8 @@ function Portada() {
 
           <div className="ins-portada-acciones">
             <a href="#inscripcion" className="ins-boton">
-              Inscribirme al CNA
-              <span aria-hidden="true"> →</span>
+              Inscribirme al CNA <span aria-hidden="true">→</span>
             </a>
-
             <a href="#carreras" className="ins-boton-secundario">
               Conocer las carreras
             </a>
@@ -138,10 +121,13 @@ function Portada() {
             <span>✓ Formación técnica</span>
             <span>✓ Inscripción en línea</span>
           </div>
-
         </div>
 
         <div className="ins-pasos">
+          <div className="ins-pasos-titulo">
+            <span>PROCESO SENCILLO</span>
+            <h2>¿Cómo inscribirte?</h2>
+          </div>
 
           <div className="ins-paso">
             <span className="ins-paso-numero">01</span>
@@ -166,31 +152,22 @@ function Portada() {
               <p>Al finalizar, podrás guardar tu constancia en PDF.</p>
             </div>
           </div>
-
         </div>
       </div>
     </section>
   )
 }
 
-// --------------------------------------------------
-// GALERÍA INSTITUCIONAL
-// --------------------------------------------------
-
 function Institucion() {
   return (
     <section id="institucion" className="ins-institucion">
-
       <div className="ins-ancho">
-
         <div className="ins-seccion-cabecera">
           <span className="ins-etiqueta-clara">CONÓCENOS</span>
-
           <h2>
             Una institución comprometida
             <span> con tu futuro</span>
           </h2>
-
           <p>
             Conoce más sobre nuestra institución y las oportunidades
             de formación técnica que tenemos para ti.
@@ -200,38 +177,27 @@ function Institucion() {
         <div className="ins-galeria">
           {GALERIA.map((item, index) => (
             <article className="ins-galeria-tarjeta" key={index}>
-
               <div className="ins-galeria-imagen">
                 <img src={item.imagen} alt={item.titulo} />
               </div>
-
               <div className="ins-galeria-texto">
                 <h3>{item.titulo}</h3>
                 <p>{item.descripcion}</p>
               </div>
-
             </article>
           ))}
         </div>
-
       </div>
     </section>
   )
 }
 
-// --------------------------------------------------
-// PROGRAMAS DE ESTUDIO
-// --------------------------------------------------
-
 function Carreras() {
   return (
     <section id="carreras" className="ins-ancho ins-carreras">
-
       <div className="ins-seccion-cabecera">
         <span className="ins-etiqueta-clara">OFERTA EDUCATIVA</span>
-
         <h2>Programas de estudios</h2>
-
         <p>
           Descubre nuestras carreras técnicas y conoce más sobre
           cada programa en la página oficial del instituto.
@@ -239,7 +205,6 @@ function Carreras() {
       </div>
 
       <div className="ins-lista-carreras">
-
         {PROGRAMAS.map(([nombre, ruta], index) => (
           <a
             className="ins-carrera"
@@ -251,15 +216,10 @@ function Carreras() {
             <span className="ins-carrera-numero">
               {String(index + 1).padStart(2, '0')}
             </span>
-
             <span className="ins-carrera-nombre">{nombre}</span>
-
-            <span className="ins-carrera-flecha" aria-hidden="true">
-              ↗
-            </span>
+            <span className="ins-carrera-flecha" aria-hidden="true">↗</span>
           </a>
         ))}
-
       </div>
 
       <div className="ins-carreras-enlace">
@@ -267,26 +227,17 @@ function Carreras() {
           Visitar página oficial del instituto →
         </a>
       </div>
-
     </section>
   )
 }
 
-// --------------------------------------------------
-// INFORMACIÓN DEL PROCESO
-// --------------------------------------------------
-
 function Informacion() {
   return (
     <section id="requisitos" className="ins-informacion">
-
       <div className="ins-ancho ins-informacion-contenido">
-
-        <div>
+        <div className="ins-informacion-intro">
           <span className="ins-etiqueta-clara">ANTES DE INSCRIBIRTE</span>
-
           <h2>Información importante</h2>
-
           <p>
             Para completar correctamente tu inscripción en el Centro
             de Nivelación Académica, ten en cuenta estas indicaciones:
@@ -294,81 +245,59 @@ function Informacion() {
         </div>
 
         <div className="ins-informacion-lista">
-
           <div className="ins-informacion-item">
             <span>01</span>
             <p>Ten disponible tu Documento Nacional de Identidad (DNI).</p>
           </div>
-
           <div className="ins-informacion-item">
             <span>02</span>
             <p>Verifica que tus nombres y apellidos sean correctos.</p>
           </div>
-
           <div className="ins-informacion-item">
             <span>03</span>
             <p>Registra un número de celular vigente.</p>
           </div>
-
           <div className="ins-informacion-item">
             <span>04</span>
             <p>Selecciona el programa y la convocatoria disponible.</p>
           </div>
-
           <div className="ins-informacion-item">
             <span>05</span>
             <p>Descarga y conserva tu constancia de inscripción.</p>
           </div>
-
         </div>
-
       </div>
     </section>
   )
 }
 
-// --------------------------------------------------
-// PIE DE PÁGINA
-// --------------------------------------------------
-
 function Pie() {
   return (
     <footer className="ins-pie">
-
       <div className="ins-ancho ins-pie-contenido">
-
         <div className="ins-pie-institucion">
           <img src={img6} alt="Logo del instituto" />
-
           <div>
             <strong>
               Instituto de Educación Superior Tecnológico Público
               «Andrés Avelino Cáceres Dorregaray»
             </strong>
-
             <p>Centro de Nivelación Académica</p>
           </div>
         </div>
 
         <div className="ins-pie-contacto">
           <h3>Contáctanos</h3>
-
           <p>
             Carretera Central, margen izquierda, Av. San Agustín
             N.° 512, San Agustín de Cajas, Huancayo.
           </p>
-
-          <p>
-            Atención: lunes a viernes, 8:00 a. m. a 4:30 p. m.
-          </p>
-
+          <p>Atención: lunes a viernes, 8:00 a. m. a 4:30 p. m.</p>
           <a href="tel:+51915051041">915 051 041</a>
-
           <a href="mailto:tramites@institutocajas.edu.pe">
             tramites@institutocajas.edu.pe
           </a>
         </div>
-
       </div>
 
       <div className="ins-pie-final">
@@ -377,14 +306,9 @@ function Pie() {
           Todos los derechos reservados.
         </div>
       </div>
-
     </footer>
   )
 }
-
-// --------------------------------------------------
-// GENERACIÓN DE CONSTANCIA PDF
-// --------------------------------------------------
 
 function descargarConstancia(c) {
   const doc = new jsPDF()
@@ -430,10 +354,8 @@ function descargarConstancia(c) {
       String(valor || 'No registrado'),
       ancho - 90
     )
-
     texto(`${etiqueta}:`, 20, y, 11, 'bold')
     texto(lineas, 70, y, 11)
-
     y += Math.max(10, lineas.length * 6 + 4)
   })
 
@@ -448,10 +370,6 @@ function descargarConstancia(c) {
 
   doc.save(`constancia_inscripcion_CNA_${c.codigo}.pdf`)
 }
-
-// --------------------------------------------------
-// ENVÍO DE DATOS AL BACKEND
-// --------------------------------------------------
 
 async function enviar(ruta, cuerpo, mensajeError) {
   const r = await fetch(`${API_URL}/${ruta}`, {
@@ -468,10 +386,6 @@ async function enviar(ruta, cuerpo, mensajeError) {
 
   return datos
 }
-
-// --------------------------------------------------
-// PÁGINA PÚBLICA Y FORMULARIO
-// --------------------------------------------------
 
 function PaginaPublica() {
   const [dni, setDni] = useState('')
@@ -492,7 +406,6 @@ function PaginaPublica() {
     setDatos((d) => ({ ...d, [campo]: valor }))
   }
 
-  // Cargar programas y convocatorias activas
   useEffect(() => {
     const cargar = async () => {
       try {
@@ -505,7 +418,6 @@ function PaginaPublica() {
 
         setProgramas(await p.json())
         setConvocatorias(await c.json())
-
       } catch {
         setMensaje('No se pudieron cargar los programas o convocatorias.')
       }
@@ -514,7 +426,6 @@ function PaginaPublica() {
     cargar()
   }, [])
 
-  // Consultar DNI
   const consultarDni = async (numero = dni) => {
     if (!/^\d{8}$/.test(numero)) {
       return setMensaje('Ingresa un DNI válido de 8 dígitos.')
@@ -530,23 +441,18 @@ function PaginaPublica() {
       if (r.status === 404) {
         throw new Error('No se encontraron datos para ese DNI.')
       }
-
       if (r.status === 401 || r.status === 403) {
         throw new Error('El servicio de consulta DNI no tiene autorización.')
       }
-
       if (r.status === 429 || r.status === 503) {
         throw new Error('El servicio de consulta DNI no está disponible o alcanzó su límite.')
       }
-
       if (!r.ok) {
         throw new Error('No se pudo consultar el DNI.')
       }
 
       const persona = await r.json()
-
       const nom = persona.nombres || ''
-
       const ape = [
         persona.apellidoPaterno,
         persona.apellidoMaterno
@@ -566,9 +472,7 @@ function PaginaPublica() {
 
       if (rp.ok) {
         const p = await rp.json()
-
         setPostulanteId(p.id)
-
         setDatos({
           nombres: nom,
           apellidos: ape,
@@ -576,28 +480,21 @@ function PaginaPublica() {
           correo: p.correo || '',
           colegio: (p.colegio || '').toUpperCase()
         })
-
         setMensaje('Identidad verificada. Postulante encontrado; verifica tus datos.')
-
       } else if (rp.status === 404) {
         setMensaje('DNI verificado. Completa tus datos de contacto para continuar.')
-
       } else {
         throw new Error('Se verificó el DNI, pero no se pudo consultar el registro en CNA.')
       }
-
     } catch (error) {
       setMensaje(error.message || 'No se pudo conectar con el servidor.')
-
     } finally {
       setConsultando(false)
     }
   }
 
-  // Cambiar DNI
   const cambiarDni = (valor) => {
     const nuevo = valor.replace(/\D/g, '').slice(0, 8)
-
     setDni(nuevo)
     setPostulanteId(null)
     setDatos(VACIO)
@@ -609,26 +506,21 @@ function PaginaPublica() {
     }
   }
 
-  // Registrar inscripción
   const registrar = async (e) => {
     e.preventDefault()
 
     if (!/^\d{8}$/.test(dni)) {
       return setMensaje('El DNI debe tener exactamente 8 dígitos.')
     }
-
     if (!nombres.trim() || !apellidos.trim()) {
       return setMensaje('Consulta tus nombres y apellidos mediante el DNI.')
     }
-
     if (!celularValido(celular)) {
       return setMensaje('Ingresa un celular válido de 9 dígitos que comience con 9.')
     }
-
     if (!colegio.trim()) {
       return setMensaje('Ingresa el colegio de procedencia.')
     }
-
     if (!programaId || !convocatoriaId) {
       return setMensaje('Selecciona un programa y una convocatoria.')
     }
@@ -692,10 +584,8 @@ function PaginaPublica() {
       })
 
       setMensaje(`¡Inscripción registrada correctamente! Código: ${inscripcion.id}`)
-
     } catch (error) {
       setMensaje(error.message || 'Ocurrió un error al registrar la inscripción.')
-
     } finally {
       setCargando(false)
     }
@@ -703,25 +593,16 @@ function PaginaPublica() {
 
   return (
     <main className="pagina-cna">
-
       <Encabezado />
-
       <Portada />
-
       <Institucion />
-
       <Carreras />
 
-      {/* FORMULARIO DE INSCRIPCIÓN */}
       <section id="inscripcion" className="seccion-inscripcion">
-
         <div className="ins-ancho">
-
           <div className="ins-seccion-cabecera">
             <span className="ins-etiqueta-clara">DA EL PRIMER PASO</span>
-
             <h2>Formulario de inscripción</h2>
-
             <p>
               Completa tus datos y realiza tu inscripción al
               Centro de Nivelación Académica.
@@ -729,13 +610,9 @@ function PaginaPublica() {
           </div>
 
           <div className="ins-formulario-contenedor">
-
             <div className="ins-formulario-lateral">
-
               <span className="ins-etiqueta">INSCRIPCIÓN EN LÍNEA</span>
-
               <h3>Tu futuro profesional comienza aquí.</h3>
-
               <p>
                 Sigue los pasos del formulario para registrar
                 correctamente tus datos.
@@ -769,19 +646,15 @@ function PaginaPublica() {
                 ¿Necesitas ayuda?
                 <a href="tel:+51915051041">915 051 041</a>
               </div>
-
             </div>
 
             <form className="formulario" onSubmit={registrar}>
-
               <h3>1. Datos personales</h3>
 
               <label htmlFor="dni">
                 Documento Nacional de Identidad (DNI)
               </label>
-
               <div className="grupo-dni">
-
                 <input
                   id="dni"
                   type="text"
@@ -792,7 +665,6 @@ function PaginaPublica() {
                   onChange={(e) => cambiarDni(e.target.value)}
                   required
                 />
-
                 <button
                   type="button"
                   onClick={() => consultarDni()}
@@ -800,11 +672,9 @@ function PaginaPublica() {
                 >
                   {consultando ? 'Consultando...' : 'Consultar DNI'}
                 </button>
-
               </div>
 
               <label htmlFor="nombres">Nombres</label>
-
               <input
                 id="nombres"
                 value={nombres}
@@ -814,7 +684,6 @@ function PaginaPublica() {
               />
 
               <label htmlFor="apellidos">Apellidos</label>
-
               <input
                 id="apellidos"
                 value={apellidos}
@@ -826,7 +695,6 @@ function PaginaPublica() {
               <label htmlFor="celular">
                 Número de celular (WhatsApp, +51)
               </label>
-
               <input
                 id="celular"
                 type="tel"
@@ -834,18 +702,12 @@ function PaginaPublica() {
                 placeholder="9XXXXXXXX"
                 value={celular}
                 onChange={(e) =>
-                  cambiar(
-                    'celular',
-                    e.target.value.replace(/\D/g, '').slice(0, 9)
-                  )
+                  cambiar('celular', e.target.value.replace(/\D/g, '').slice(0, 9))
                 }
                 required
               />
 
-              <label htmlFor="correo">
-                Correo electrónico (opcional)
-              </label>
-
+              <label htmlFor="correo">Correo electrónico (opcional)</label>
               <input
                 id="correo"
                 type="email"
@@ -855,23 +717,18 @@ function PaginaPublica() {
               />
 
               <label htmlFor="colegio">Colegio de procedencia</label>
-
               <input
                 id="colegio"
                 placeholder="NOMBRE DE TU COLEGIO"
                 value={colegio}
-                onChange={(e) =>
-                  cambiar('colegio', e.target.value.toUpperCase())
-                }
+                onChange={(e) => cambiar('colegio', e.target.value.toUpperCase())}
                 required
               />
 
               <div className="ins-formulario-separador" />
-
               <h3>2. Datos de inscripción</h3>
 
               <label htmlFor="programa">Programa de estudios</label>
-
               <select
                 id="programa"
                 value={programaId}
@@ -879,17 +736,12 @@ function PaginaPublica() {
                 required
               >
                 <option value="">Selecciona un programa</option>
-
                 {programas.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.nombre}
-                  </option>
+                  <option key={p.id} value={p.id}>{p.nombre}</option>
                 ))}
-
               </select>
 
               <label htmlFor="convocatoria">Convocatoria</label>
-
               <select
                 id="convocatoria"
                 value={convocatoriaId}
@@ -897,25 +749,16 @@ function PaginaPublica() {
                 required
               >
                 <option value="">Selecciona una convocatoria</option>
-
                 {convocatorias.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nombre}
-                  </option>
+                  <option key={c.id} value={c.id}>{c.nombre}</option>
                 ))}
-
               </select>
 
               {mensaje && (
-                <p role="status" className="mensaje-formulario">
-                  {mensaje}
-                </p>
+                <p role="status" className="mensaje-formulario">{mensaje}</p>
               )}
 
-              <button
-                type="submit"
-                disabled={cargando || consultando}
-              >
+              <button type="submit" disabled={cargando || consultando}>
                 {cargando ? 'Registrando...' : 'Registrar inscripción'}
               </button>
 
@@ -923,23 +766,15 @@ function PaginaPublica() {
                 Verifica cuidadosamente tus datos antes de registrar
                 tu inscripción.
               </small>
-
             </form>
-
           </div>
 
-          {/* CONSTANCIA */}
           {constancia && (
             <div className="mensaje-formulario ins-constancia">
-
               <h3>¡Inscripción registrada correctamente!</h3>
-
               <p>
-                Tu código de inscripción es:
-                {' '}
-                <strong>{constancia.codigo}</strong>
+                Tu código de inscripción es: <strong>{constancia.codigo}</strong>
               </p>
-
               <button
                 type="button"
                 className="ins-boton"
@@ -947,25 +782,16 @@ function PaginaPublica() {
               >
                 Descargar constancia PDF
               </button>
-
             </div>
           )}
-
         </div>
-
       </section>
 
       <Informacion />
-
       <Pie />
-
     </main>
   )
 }
-
-// --------------------------------------------------
-// ADMINISTRACIÓN
-// --------------------------------------------------
 
 function Administracion() {
   const [usuario, setUsuario] = useState(null)
@@ -980,15 +806,12 @@ function Administracion() {
 
         if (r.ok) {
           const d = await r.json()
-
           if (d.rol === 'ROLE_ADMIN') {
             setUsuario(d)
           }
         }
-
       } catch {
         console.error('No se pudo comprobar la sesión.')
-
       } finally {
         setVerificando(false)
       }
@@ -1006,25 +829,12 @@ function Administracion() {
     : <Login onLogin={setUsuario} />
 }
 
-// --------------------------------------------------
-// APLICACIÓN PRINCIPAL
-// --------------------------------------------------
-
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-
-        <Route
-          path="/"
-          element={<PaginaPublica />}
-        />
-
-        <Route
-          path="/admin"
-          element={<Administracion />}
-        />
-
+        <Route path="/" element={<PaginaPublica />} />
+        <Route path="/admin" element={<Administracion />} />
       </Routes>
     </BrowserRouter>
   )
