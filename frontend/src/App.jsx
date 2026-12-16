@@ -1,10 +1,10 @@
-
 import { useState, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
 import { jsPDF } from 'jspdf'
 import Admin from './pages/Admin'
 import Login from './pages/Login'
 import './App.css'
+import './pages/Admin.css'
 
 import img1 from './img/img1.png'
 import img2 from './img/img2.png'
